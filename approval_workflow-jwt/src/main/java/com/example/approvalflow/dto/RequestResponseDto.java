@@ -22,6 +22,7 @@ public record RequestResponseDto(
         ApprovalRequest.SlaInfo sla,
         Instant escalatedAt,
         ApprovalRequest.Decision decision,
+        Instant closedAt,
         boolean archived,
         boolean deleted,
         List<ApprovalRequest.HistoryEntry> history,

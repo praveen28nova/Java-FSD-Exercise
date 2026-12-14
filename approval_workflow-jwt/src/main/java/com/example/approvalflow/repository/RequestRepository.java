@@ -12,6 +12,7 @@ import java.util.Optional;
 public interface RequestRepository extends MongoRepository<ApprovalRequest, String> {
     Optional<ApprovalRequest> findByRequestNo(String requestNo);
     List<ApprovalRequest> findByCreatedByUserIdAndDeletedFalse(String userId);
+    Page<ApprovalRequest> findByCreatedByUserIdAndDeletedFalse(String userId, Pageable pageable);
     List<ApprovalRequest> findByAssignedReviewerUserIdAndStatusAndDeletedFalse(String reviewerId, RequestStatus status);
     boolean existsByRequestNo(String requestNo);
     Page<ApprovalRequest> findByDeletedFalse(Pageable pageable);

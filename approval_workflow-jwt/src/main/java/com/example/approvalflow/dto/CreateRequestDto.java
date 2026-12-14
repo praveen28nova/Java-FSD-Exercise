@@ -10,6 +10,5 @@ public record CreateRequestDto(
         @NotBlank @Size(max = 120) String title,
         @NotBlank @Size(max = 2000) String description,
         @NotNull RequestCategory category,
-        @NotNull RequestPriority priority,
-        @NotBlank String createdByUserId
+        @NotNull RequestPriority priority
 ) {}

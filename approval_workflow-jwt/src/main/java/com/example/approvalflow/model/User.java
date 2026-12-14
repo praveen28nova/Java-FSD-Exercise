@@ -2,6 +2,7 @@ package com.example.approvalflow.model;
 
 import com.example.approvalflow.enums.Role;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
@@ -11,10 +12,11 @@ public class User {
     @Id
     private String id;
     private String name;
+    @Indexed(unique = true)
     private String email;
     private String passwordHash;
     private Role role;
-    private boolean active;
+    private boolean active = true;
     private int activeRequestCount;
     private Instant lastLoginAt;
     private Instant createdAt;

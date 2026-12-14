@@ -1,8 +1,7 @@
 package com.example.approvalflow.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 public record RequestDecisionDto(
-        @NotBlank String reviewerUserId,
-        String reason
+        @Size(max = 1000) String reason
 ) {}

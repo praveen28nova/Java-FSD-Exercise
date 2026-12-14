@@ -4,7 +4,10 @@ import com.example.approvalflow.enums.RequestCategory;
 import com.example.approvalflow.enums.RequestPriority;
 import com.example.approvalflow.enums.RequestStatus;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
+import org.springframework.data.mongodb.core.mapping.FieldType;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -13,6 +16,7 @@ import java.util.List;
 @Document(collection = "requests")
 public class ApprovalRequest {
     @Id private String id;
+    @Indexed(unique = true)
     private String requestNo;
     private String title;
     private String description;
@@ -36,6 +40,7 @@ public class ApprovalRequest {
     private int version;
 
     public static class UserSnapshot {
+        @Field(targetType = FieldType.OBJECT_ID)
         private String userId;
         private String name;
         public UserSnapshot() {}
@@ -59,6 +64,7 @@ public class ApprovalRequest {
     }
 
     public static class DecisionActor {
+        @Field(targetType = FieldType.OBJECT_ID)
         private String userId;
         private String name;
         private String role;
