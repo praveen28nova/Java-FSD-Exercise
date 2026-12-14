@@ -1,0 +1,202 @@
+=== CHENNAI RIDE APP SELF-CHECK ===
+PASS: 1. Money.of("10.005") -> ₹10.01
+PASS: 2. Money.of(10).minus(Money.of(20)) throws IllegalArgumentException
+PASS: 3. new Bike("KA-01-AB-1234", "Splendor") throws IllegalArgumentException
+PASS: 4. Bike 1 km, 3 min -> minimum fare ₹25.00
+PASS: 5. Worked Example 1 -> Total ₹238.88
+PASS: 6. Worked Example 2 -> Total ₹178.00
+PASS: 7. Surge peak, hotspot, 4 open requests, 2 free captains -> 1.8
+PASS: 8. Surge with 0 free captains at 3 PM -> 1.5
+PASS: 9. Booking with an active ride throws ActiveRideExistsException
+PASS: 10. 4 passengers on an Auto throws InvalidBookingException
+PASS: 11. Calling start() while CAPTAIN_ASSIGNED throws InvalidRideStatusException
+PASS: 12. Cancelling an IN_PROGRESS ride throws InvalidRideStatusException
+PASS: 13. Third wrong OTP cancels with OTP_FAILED and fee ₹0
+PASS: 14. Changing destination twice throws on second call
+PASS: 15. Customer cancels within 2 min -> fee ₹0
+PASS: 16. Wallet ₹50 vs ₹238.88 throws InsufficientWalletBalanceException, balance stays ₹50
+PASS: 17. Paying a COMPLETED ride again throws InvalidRideStatusException
+PASS: 18. Captain with ₹540 dues is not eligible for cash ride
+PASS: 19. Captain on a ride calls goOffline() throws CaptainBusyException
+PASS: 20. Rating a cancelled ride throws InvalidRideStatusException
+PASS: 21. SmsNotifier.handles(RIDE_STARTED) is false
+PASS: 22. Another customer asking for OTP throws IllegalArgumentException
+PASS: 23. getRideHistory().add(...) throws UnsupportedOperationException
+PASS: 24. Two Money.of(20) objects are equal
+PASS: 25. Worked Example 3 cash dues = ₹62.38 and EarningsService.isBalanced() is true
+PASS: 26. Booking outside Chennai Metro throws OutOfServiceAreaException
+PASS: 27. Location equals() compares coordinates regardless of label
+
+SelfCheck summary: 27 passed, 0 failed (total 27)
+  
+============================================================
+       CHENNAI RIDE APP - SIMULATED DAY (2026-12-14)
+============================================================
+Seeded 5 customers and 10 captains at 08:30
+
+--- 1. Fare Estimates: Egmore -> Tambaram at 09:10 ---
+  Bike         | 24.00 km |  52 min ETA | Surge 1.4x | Est. ₹236.64
+  Auto         | 24.00 km |  66 min ETA | Surge 1.4x | Est. ₹521.79
+  Cab Economy  | 24.00 km |  45 min ETA | Surge 1.4x | Est. ₹666.57
+  Cab Premium  | 24.00 km |  45 min ETA | Surge 1.9x | Est. ₹1,296.61
+
+--- 2. Happy Path: Cab Economy Egmore -> Tambaram (Wallet) ---
+  Offer log:
+    Offered Ganesh (CAP-2007, 0.00 km away) -> ACCEPTED (ETA 1 min at 09:16)
+Timeline:
+  [09:15] Requested - Ride requested Egmore -> Tambaram (Cab Economy, surge 1.4x)
+  [09:15] Captain Assigned - Assigned Ganesh (TN-11-MN-8901), ETA 09:16
+  [09:16] Captain Arrived - Captain arrived at Egmore
+  [09:17] In Progress - OTP verified; trip started (waiting 1 min)
+  [10:02] In Progress - Reached destination Tambaram
+  [10:02] Completed - Paid ₹666.57 via WALLET
+Receipt:
+  Base + Distance + Time : ₹453.45 (base ₹50.00, dist ₹335.95, time ₹67.50)
+  Surge (1.4x)          : ₹181.38
+  Trip Fare              : ₹634.83
+  Subtotal               : ₹634.83
+  GST (5%)               : ₹31.74
+  Total                  : ₹666.57
+
+--- 3. Rejections: Nearest Captain Rejects Long Trip, Next Accepts ---
+  Offer log:
+    Offered Raja (CAP-2004, 0.00 km away) -> REJECTED (trip 13.8 km > preferred max 5.0 km)
+    Offered Kumar (CAP-2006, 4.54 km away) -> ACCEPTED (ETA 21 min at 10:33)
+  Completed RIDE-5002 with Kumar | Total: ₹277.36
+
+--- 4. Late Cancellation (4 min after assign) & Fee Carried Forward ---
+  Cancelled RIDE-5003 after 4 min; fee stored: ₹20.00
+  Next ride RIDE-5004 receipt:
+  Base + Distance + Time : ₹53.84 (base ₹15.00, dist ₹32.84, time ₹6.00)
+  Trip Fare              : ₹53.84
+  Previous Fees          : ₹20.00
+  Subtotal               : ₹73.84
+  GST (5%)               : ₹3.69
+  Total                  : ₹77.53
+
+--- 5. No-Show After 5-Min Wait & Fee Carried Forward ---
+  RIDE-5005 marked NO_SHOW; fee ₹30.00 carried on Meera Krishnan (outstanding: ₹30.00)
+
+--- 6. Wrong OTP x2 Then Right; Separate Ride 3 Wrong OTPs Auto-Cancel ---
+  Offer log:
+    Skipped Harish (CAP-2009): blocked for cash rides (owes ₹540.00)
+    Offered Vignesh (CAP-2010, 2.82 km away) -> ACCEPTED (ETA 5 min at 12:52)
+  Attempt rejected: Invalid OTP. Attempts left: 2
+  Attempt rejected: Invalid OTP. Attempts left: 1
+  RIDE-5006 completed after 2 wrong OTPs; total: ₹217.64
+  OTP failure on RIDE-5007: Invalid OTP. Attempts left: 2
+  OTP failure on RIDE-5007: Invalid OTP. Attempts left: 1
+  OTP failure on RIDE-5007: Wrong OTP entered 3 times; ride auto-cancelled with no fee
+  RIDE-5007 final status: CANCELLED (OTP_FAILED, fee ₹0.00)
+
+--- 7. Change Destination Mid-Trip & End Early on Another Ride ---
+  Changed destination for RIDE-5008 at Pallavaram -> Velachery
+  Second destination change rejected: Destination can only be changed once per ride
+  RIDE-5008 completed at Velachery | Total: ₹201.08
+  RIDE-5009 ended early at Mylapore (includes Meera's ₹30 no-show fee):
+  Base + Distance + Time : ₹126.34 (base ₹50.00, dist ₹64.34, time ₹12.00)
+  Trip Fare              : ₹126.34
+  Previous Fees          : ₹30.00
+  Subtotal               : ₹156.34
+  GST (5%)               : ₹7.82
+  Total                  : ₹164.16
+
+--- 8. UPI Outage -> PAYMENT_PENDING -> Booking Refused -> Retry Cash ---
+  UPI payment attempt status: FAILED | Ride status: PAYMENT_PENDING
+  New booking blocked while pending: Meera Krishnan has a ride in PAYMENT_PENDING status
+  Retry with Cash status: SUCCESS | Ride status: COMPLETED | Prakash dues now: ₹505.56
+
+--- 9. Cash Dues > ₹500: Captain Skipped for Next Cash Ride ---
+  Offer log:
+    Skipped Prakash (CAP-2008): blocked for cash rides (owes ₹505.56)
+    Offered Ganesh (CAP-2007, 6.93 km away) -> ACCEPTED (ETA 11 min at 14:45)
+  Cash ride completed by Ganesh | Total: ₹130.27
+
+--- 10. Night Ride (23:30) with FIRSTRIDE Coupon ---
+  Offer log:
+    Skipped Kumar (CAP-2006): too far (19.9 km at Chromepet)
+    Offered Selvam (CAP-2005, 0.00 km away) -> ACCEPTED (ETA 1 min at 23:31)
+  Night ride receipt:
+  Base + Distance + Time : ₹145.11 (base ₹25.00, dist ₹101.11, time ₹19.00)
+  Waiting Charge         : ₹1.00
+  Night Charge (20%)     : ₹29.02
+  Trip Fare              : ₹175.13
+  Coupon (FIRSTRIDE)     : -₹50.00
+  Subtotal               : ₹125.13
+  GST (5%)               : ₹6.26
+  Total                  : ₹131.39
+
+--- 11. Ratings, Leaderboard, and Flagged Captains ---
+  Captain Leaderboard:
+    Ganesh     (CAP-2007) | Avg: 5.00 (3 ratings) | Acceptance: 100%
+    Bala       (CAP-2003) | Avg: 5.00 (1 ratings) | Acceptance: 100%
+    Selvam     (CAP-2005) | Avg: 5.00 (1 ratings) | Acceptance: 100%
+    Kumar      (CAP-2006) | Avg: 5.00 (1 ratings) | Acceptance: 100%
+    Vignesh    (CAP-2010) | Avg: 5.00 (1 ratings) | Acceptance: 100%
+    Harish     (CAP-2009) | Avg: 4.75 (4 ratings) | Acceptance: 0%
+    Prakash    (CAP-2008) | Avg: 3.43 (7 ratings) | Acceptance: 100%
+    Surya      (CAP-2001) | Avg: 0.00 (0 ratings) | Acceptance: 0%
+    Murali     (CAP-2002) | Avg: 0.00 (0 ratings) | Acceptance: 0%
+    Raja       (CAP-2004) | Avg: 0.00 (0 ratings) | Acceptance: 0%
+  Flagged Captains (< 4.0 after >= 5 ratings):
+    Prakash (CAP-2008) - Avg 3.43 over 7 ratings
+
+--- 12. End-of-Day Earnings Report ---
+=== END-OF-DAY EARNINGS REPORT ===
+  Ganesh           (CAP-2007) | Rides: 3 | Captain Share: ₹760.32    | Platform Comm: ₹190.08   | Cash: ₹130.27    | Digital: ₹867.65
+  Kumar            (CAP-2006) | Rides: 1 | Captain Share: ₹211.32    | Platform Comm: ₹52.83    | Cash: ₹0.00      | Digital: ₹277.36
+  Bala             (CAP-2003) | Rides: 1 | Captain Share: ₹59.07     | Platform Comm: ₹14.77    | Cash: ₹0.00      | Digital: ₹77.53
+  Vignesh          (CAP-2010) | Rides: 1 | Captain Share: ₹165.82    | Platform Comm: ₹41.46    | Cash: ₹217.64    | Digital: ₹0.00
+  Prakash          (CAP-2008) | Rides: 2 | Captain Share: ₹182.86    | Platform Comm: ₹45.72    | Cash: ₹107.35    | Digital: ₹164.16
+  Selvam           (CAP-2005) | Rides: 1 | Captain Share: ₹124.10    | Platform Comm: ₹31.03    | Cash: ₹0.00      | Digital: ₹131.39
+
+  Captain Dues Status:
+    Ganesh (CAP-2007): owes ₹31.01
+    Prakash (CAP-2008): owes ₹505.56 [BLOCKED FOR CASH]
+    Harish (CAP-2009): owes ₹540.00 [BLOCKED FOR CASH]
+    Vignesh (CAP-2010): owes ₹51.82
+
+  Platform Totals:
+    Paid by customers   : ₹1,973.35
+    Captain earnings    : ₹1,503.49
+    Platform commission : ₹375.89
+    GST collected (5%)  : ₹93.97
+    Cash collected      : ₹455.26
+    Digital collected   : ₹1,518.09
+    Books balanced      : YES
+
+Sample Notification Log for Meera Krishnan (CUS-1004):
+  [12:31] PUSH     -> Meera Krishnan (CUS-1004) [RIDE_REQUESTED]: Ride RIDE-5005 requested from Chennai Central to Perungudi
+  [12:31] PUSH     -> Meera Krishnan (CUS-1004) [CAPTAIN_ASSIGNED]: Captain Selvam assigned (TN-07-BB-5678)
+  [12:31] SMS      -> Meera Krishnan (CUS-1004) [CAPTAIN_ASSIGNED]: Captain Selvam assigned (TN-07-BB-5678)
+  [12:31] WHATSAPP -> Meera Krishnan (CUS-1004) [CAPTAIN_ASSIGNED]: Captain Selvam assigned (TN-07-BB-5678)
+  [12:32] PUSH     -> Meera Krishnan (CUS-1004) [CAPTAIN_ARRIVED]: Captain Selvam arrived at Chennai Central
+  [12:37] PUSH     -> Meera Krishnan (CUS-1004) [RIDE_CANCELLED]: Ride RIDE-5005 cancelled due to customer no-show (fee: ₹30.00)
+  [12:37] SMS      -> Meera Krishnan (CUS-1004) [RIDE_CANCELLED]: Ride RIDE-5005 cancelled due to customer no-show (fee: ₹30.00)
+  [12:37] WHATSAPP -> Meera Krishnan (CUS-1004) [RIDE_CANCELLED]: Ride RIDE-5005 cancelled due to customer no-show (fee: ₹30.00)
+  [13:55] PUSH     -> Meera Krishnan (CUS-1004) [RIDE_REQUESTED]: Ride RIDE-5009 requested from Chennai Central to Adyar
+  [13:55] PUSH     -> Meera Krishnan (CUS-1004) [CAPTAIN_ASSIGNED]: Captain Prakash assigned (TN-09-XY-7890)
+  [13:55] SMS      -> Meera Krishnan (CUS-1004) [CAPTAIN_ASSIGNED]: Captain Prakash assigned (TN-09-XY-7890)
+  [13:55] WHATSAPP -> Meera Krishnan (CUS-1004) [CAPTAIN_ASSIGNED]: Captain Prakash assigned (TN-09-XY-7890)
+  [13:56] PUSH     -> Meera Krishnan (CUS-1004) [CAPTAIN_ARRIVED]: Captain Prakash arrived at Chennai Central
+  [13:57] PUSH     -> Meera Krishnan (CUS-1004) [RIDE_STARTED]: Trip started for RIDE-5009
+  [14:05] PUSH     -> Meera Krishnan (CUS-1004) [PAYMENT_SUCCESS]: Debited ₹164.16 from wallet (remaining balance: ₹1,035.84)
+  [14:05] SMS      -> Meera Krishnan (CUS-1004) [PAYMENT_SUCCESS]: Debited ₹164.16 from wallet (remaining balance: ₹1,035.84)
+  [14:05] WHATSAPP -> Meera Krishnan (CUS-1004) [PAYMENT_SUCCESS]: Debited ₹164.16 from wallet (remaining balance: ₹1,035.84)
+  [14:05] PUSH     -> Meera Krishnan (CUS-1004) [RIDE_COMPLETED]: Ride RIDE-5009 completed. Total paid: ₹164.16
+  [14:05] SMS      -> Meera Krishnan (CUS-1004) [RIDE_COMPLETED]: Ride RIDE-5009 completed. Total paid: ₹164.16
+  [14:05] WHATSAPP -> Meera Krishnan (CUS-1004) [RIDE_COMPLETED]: Ride RIDE-5009 completed. Total paid: ₹164.16
+  [14:15] PUSH     -> Meera Krishnan (CUS-1004) [RIDE_REQUESTED]: Ride RIDE-5010 requested from Mylapore to T. Nagar
+  [14:15] PUSH     -> Meera Krishnan (CUS-1004) [CAPTAIN_ASSIGNED]: Captain Prakash assigned (TN-09-XY-7890)
+  [14:15] SMS      -> Meera Krishnan (CUS-1004) [CAPTAIN_ASSIGNED]: Captain Prakash assigned (TN-09-XY-7890)
+  [14:15] WHATSAPP -> Meera Krishnan (CUS-1004) [CAPTAIN_ASSIGNED]: Captain Prakash assigned (TN-09-XY-7890)
+  [14:16] PUSH     -> Meera Krishnan (CUS-1004) [CAPTAIN_ARRIVED]: Captain Prakash arrived at Mylapore
+  [14:17] PUSH     -> Meera Krishnan (CUS-1004) [RIDE_STARTED]: Trip started for RIDE-5010
+  [14:22] PUSH     -> Meera Krishnan (CUS-1004) [PAYMENT_FAILED]: UPI payment of ₹107.35 failed: bank server in outage window for meera@okaxis
+  [14:22] SMS      -> Meera Krishnan (CUS-1004) [PAYMENT_FAILED]: UPI payment of ₹107.35 failed: bank server in outage window for meera@okaxis
+  [14:24] PUSH     -> Meera Krishnan (CUS-1004) [PAYMENT_SUCCESS]: Collected ₹107.35 in cash by captain
+  [14:24] SMS      -> Meera Krishnan (CUS-1004) [PAYMENT_SUCCESS]: Collected ₹107.35 in cash by captain
+  [14:24] WHATSAPP -> Meera Krishnan (CUS-1004) [PAYMENT_SUCCESS]: Collected ₹107.35 in cash by captain
+  [14:24] PUSH     -> Meera Krishnan (CUS-1004) [RIDE_COMPLETED]: Ride RIDE-5010 completed. Total paid: ₹107.35
+  [14:24] SMS      -> Meera Krishnan (CUS-1004) [RIDE_COMPLETED]: Ride RIDE-5010 completed. Total paid: ₹107.35
+  [14:24] WHATSAPP -> Meera Krishnan (CUS-1004) [RIDE_COMPLETED]: Ride RIDE-5010 completed. Total paid: ₹107.35
